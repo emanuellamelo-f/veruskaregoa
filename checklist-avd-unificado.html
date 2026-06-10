@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checklist AVD + Gestão de Pacientes</title>
+    <style>
+        /* ╔══════════════════════════════════════════════════════════════╗
+           ║  ESTILOS DO CHECKLIST + SISTEMA DE PACIENTES                 ║
+           ╚══════════════════════════════════════════════════════════════╝ */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            padding-bottom: 20px;
+        }
+
+        .cabecalho {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .cabecalho h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .subtitulo {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .card {
+            margin: 20px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 8px;
+        }
+
+        .card h3 {
+            color: #34495e;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .info-texto {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .grid-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .campo,
+        .campo-full {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .campo-full {
+            grid-column: 1 / -1;
+        }
+
+        .campo label,
+        .campo-full label {
+            font-weight: 600;
+            color: #34495e;
+            font-size: 0.95em;
+        }
+
+        .campo input,
+        .campo-full input,
+        .campo textarea,
+        .campo-full textarea,
+        .campo select,
+        .campo-full select {
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+
+        .campo input:focus,
+        .campo-full input:focus,
+        .campo textarea:focus,
+        .campo-full textarea:focus,
+        .campo select:focus,
+        .campo-full select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+            outline: none;
+        }
+
+        .aplicacoes {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .aplicacao {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .badge {
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            min-width: 35px;
+            text-align: center;
+        }
+
+        .aplicacao input {
+            border: none;
+            outline: none;
+            padding: 4px;
+            font-size: 0.9em;
+            width: 80px;
+            background: transparent;
+        }
+
+        .aplicacao input[type="number"] {
+            width: 60px;
+        }
+
+        .tabela-wrapper {
+            overflow-x: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .tabela-avd,
+        .tabela-pontuacao {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 0.95em;
+        }
+
+        .tabela-avd th,
+        .tabela-pontuacao th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .tabela-avd td,
+        .tabela-pontuacao td {
+            padding: 12px;
+            border-bottom: 1px solid #ecf0f1;
+            text-align: center;
+        }
+
+        .atividade {
+            text-align: left !important;
+            font-weight: 600;
+            color: #2c3e50;
+            background: #f8f9fa;
+            width: 30%;
+        }
+
+        .habilidade {
+            text-align: left !important;
+            font-weight: 700;
+            color: #2c3e50;
+            background: #ecf0f1;
+        }
+
+        .tabela-avd input {
+            width: 70px;
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .tabela-avd input:focus {
+            border-color: #667eea;
+            background: #f0f4ff;
+            outline: none;
+            transform: scale(1.05);
+        }
+
+        .resultado {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #2c3e50;
+            transition: all 0.3s;
+        }
+
+        .resultado.verde {
+            color: #27ae60;
+            background: #d5f4e6;
+        }
+
+        .resultado.amarelo {
+            color: #e67e22;
+            background: #fdebd0;
+        }
+
+        .resultado.vermelho {
+            color: #c0392b;
+            background: #fadbd8;
+        }
+
+        .grafico-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        #graficoEvolucao {
+            max-height: 350px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s;
+        }
+
+        textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+            outline: none;
+        }
+
+        .legenda {
+            background: #fffde7;
+            border-left-color: #f39c12;
+        }
+
+        .legenda ul {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0;
+        }
+
+        .legenda li {
+            padding: 6px 0;
+            font-size: 0.95em;
+            color: #555;
+        }
+
+        .dica {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .acoes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            padding: 20px;
+            background: #f8f9fa;
+            margin: 0 20px;
+            border-radius: 10px;
+        }
+
+        .btn,
+        .btn-mini,
+        .btn-acao {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:hover,
+        .btn-mini:hover,
+        .btn-acao:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active,
+        .btn-mini:active,
+        .btn-acao:active {
+            transform: translateY(0);
+        }
+
+        .btn-calcular { background: #3498db; }
+        .btn-salvar { background: #27ae60; }
+        .btn-carregar { background: #f39c12; }
+        .btn-exportar { background: #9b59b6; }
+        .btn-imprimir { background: #34495e; }
+        .btn-limpar { background: #e74c3c; }
+
+        .btn-mini { padding: 10px 16px; font-size: 0.9em; }
+
+        .rodape {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.85em;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            -webkit-backdrop-filter: blur(3px);
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal-content p {
+            font-size: 1.1em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 18px;
+            border: none;
+            background: transparent;
+            color: #7f8c8d;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-size: 0.95em;
+        }
+
+        .tab-btn:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-pacientes {
+            background: linear-gradient(135deg, #fafafa 0%, #f0f4ff 100%);
+            border-left-color: #9b59b6;
+        }
+
+        .form-paciente {
+            margin-top: 15px;
+        }
+
+        .grid-paciente {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .grid-paciente .campo-full {
+            grid-column: 1 / -1;
+        }
+
+        .botoes-form-backup {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .botoes-form-backup button {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-salvar-pac {
+            background: #27ae60;
+        }
+
+        .btn-limpar-form {
+            background: #95a5a6;
+        }
+
+        .btn-salvar-pac,
+        .btn-limpar-form {
+            color: white;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .btn-salvar-pac:hover { background: #229954; }
+        .btn-limpar-form:hover { background: #7f8c8d; }
+
+        .barra-pesquisa {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .barra-pesquisa input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.95em;
+        }
+
+        .barra-pesquisa input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .estatisticas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 18px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid #667eea;
+            text-align: center;
+        }
+
+        .paciente-card {
+            background: white;
+            padding: 18px;
+            margin-bottom: 14px;
+            border-radius: 10px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+        }
+
+        .paciente-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .paciente-info {
+            font-size: 0.95em;
+            line-height: 1.5;
+            color: #4a4a4a;
+        }
+
+        .paciente-acoes {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn-acao {
+            padding: 10px 14px;
+            font-size: 0.9em;
+            min-width: 120px;
+            margin-top: 8px;
+        }
+
+        .btn-usar { background: #3498db; }
+        .btn-editar { background: #f39c12; }
+        .btn-ver { background: #9b59b6; }
+        .btn-deletar { background: #e74c3c; }
+
+        .avaliacao-item {
+            background: white;
+            padding: 18px;
+            margin-bottom: 16px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .avaliacao-resultados {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .result-mini {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 0.95em;
+        }
+
+        .stat-card .numero {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .label {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            display: block;
+        }
+
+        .vazio {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 1.1em;
+            border-radius: 8px;
+            border: 2px dashed #e0e0e0;
+        }
+
+        .backup-opcoes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .backup-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .backup-card h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .backup-card p {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .backup-card.danger {
+            border-left-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.05);
+        }
+
+        .info-banco {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .info-banco h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .info-banco ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-banco li {
+            padding: 8px 0;
+            color: #4a4a4a;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-banco li:last-child {
+            border-bottom: none;
+        }
+
+        .arquivo-oculto {
+            display: none;
+        }
+
+        .filtro-avaliacoes {
+            margin-bottom: 20px;
+        }
+
+        .filtro-avaliacoes select {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.95em;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .filtro-avaliacoes select:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .lista-pacientes {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .lista-avaliacoes {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .avaliacao-item .data {
+            color: #95a5a6;
+            font-size: 0.9em;
+            margin: 10px 0;
+        }
+
+        .botoes-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .grid-form { grid-template-columns: 1fr; }
+            .grid-paciente { grid-template-columns: 1fr; }
+            .cabecalho h1 { font-size: 1.3em; }
+            .aplicacoes { flex-direction: column; }
+            .aplicacao { min-width: 100%; }
+            .tabela-avd th, .tabela-avd td,
+            .tabela-pontuacao th, .tabela-pontuacao td {
+                padding: 8px 4px;
+                font-size: 0.85em;
+            }
+            .acoes { flex-direction: column; }
+            .btn { width: 100%; justify-content: center; }
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; border-radius: 0; }
+            .acoes, .grafico-container { display: none !important; }
+            .card { page-break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="cabecalho">
+            <h1>📋 Checklist AVD + Gestão de Pacientes</h1>
+            <p class="subtitulo">Avaliação de independência com cadastro e histórico local</p>
+        </header>
+
+        <section class="card card-pacientes">
+            <h2>👥 Gerenciamento de Pacientes</h2>
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="cadastrar">➕ Cadastrar</button>
+                <button class="tab-btn" data-tab="listar">📋 Listar</button>
+                <button class="tab-btn" data-tab="avaliacoes">📊 Avaliações</button>
+                <button class="tab-btn" data-tab="backup">💾 Backup</button>
+            </div>
+
+            <div class="tab-content active" id="tab-cadastrar">
+                <h3>Cadastrar Novo Paciente</h3>
+                <form id="formPaciente" class="form-paciente">
+                    <div class="grid-paciente">
+                        <div class="campo">
+                            <label>Nome completo: *</label>
+                            <input type="text" id="pacNome" required placeholder="Nome do paciente">
+                        </div>
+                        <div class="campo">
+                            <label>Data de Nascimento:</label>
+                            <input type="date" id="pacDataNasc" title="Selecione a data de nascimento do paciente">
+                        </div>
+                        <div class="campo">
+                            <label>Idade:</label>
+                            <input type="text" id="pacIdade" placeholder="Ex: 5 anos" readonly>
+                        </div>
+                        <div class="campo">
+                            <label>Sexo:</label>
+                            <select id="pacSexo" title="Selecione o sexo do paciente">
+                                <option value="">Selecione...</option>
+                                <option value="M">Masculino</option>
+                                <option value="F">Feminino</option>
+                                <option value="Outro">Outro</option>
+                            </select>
+                        </div>
+                        <div class="campo">
+                            <label>Responsável:</label>
+                            <input type="text" id="pacResponsavel" placeholder="Nome do responsável">
+                        </div>
+                        <div class="campo">
+                            <label>Telefone:</label>
+                            <input type="tel" id="pacTelefone" placeholder="(00) 00000-0000">
+                        </div>
+                        <div class="campo campo-full">
+                            <label>E-mail:</label>
+                            <input type="email" id="pacEmail" placeholder="email@exemplo.com">
+                        </div>
+                        <div class="campo campo-full">
+                            <label>Endereço:</label>
+                            <input type="text" id="pacEndereco" placeholder="Endereço completo">
+                        </div>
+                        <div class="campo campo-full">
+                            <label>Diagnóstico:</label>
+                            <input type="text" id="pacDiagnostico" placeholder="Diagnóstico clínico (se houver)">
+                        </div>
+                        <div class="campo campo-full">
+                            <label>Observações Gerais:</label>
+                            <textarea id="pacObservacoes" rows="3" placeholder="Informações adicionais..."></textarea>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="pacienteEditandoId" value="">
+                    <div class="botoes-form">
+                        <button type="submit" class="btn-salvar-pac"><span id="textoBotaoSalvar">💾 Salvar Paciente</span></button>
+                        <button type="button" onclick="limparFormulario()" class="btn-limpar-form">🔄 Limpar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="tab-content" id="tab-listar">
+                <div class="barra-pesquisa">
+                    <input type="text" id="pesquisaPaciente" placeholder="🔍 Buscar por nome ou responsável..." oninput="filtrarPacientes()">
+                    <button onclick="listarPacientes()" class="btn-mini">🔄 Atualizar</button>
+                </div>
+                <div class="estatisticas-grid" id="estatisticasGrid"></div>
+                <div id="listaPacientes" class="lista-pacientes"></div>
+            </div>
+
+            <div class="tab-content" id="tab-avaliacoes">
+                <h3>Avaliações Salvas</h3>
+                <div class="filtro-avaliacoes">
+                    <select id="filtroPacienteAval" onchange="listarAvaliacoes()">
+                        <option value="">Todos os pacientes</option>
+                    </select>
+                </div>
+                <div id="listaAvaliacoes" class="lista-avaliacoes"></div>
+            </div>
+
+            <div class="tab-content" id="tab-backup">
+                <h3>Backup e Restauração</h3>
+                <div class="backup-opcoes">
+                    <div class="backup-card">
+                        <h4>📤 Exportar Backup</h4>
+                        <p>Baixe todos os dados em arquivo JSON</p>
+                        <button onclick="exportarBackupDB()" class="btn btn-exportar">📥 Exportar JSON</button>
+                    </div>
+                    <div class="backup-card">
+                        <h4>📥 Importar Backup</h4>
+                        <p>Restaurar dados de arquivo JSON</p>
+                        <input type="file" id="arquivoBackup" accept=".json" class="arquivo-oculto">
+                        <button onclick="document.getElementById('arquivoBackup').click()" class="btn btn-carregar">📂 Selecionar Arquivo</button>
+                    </div>
+                    <div class="backup-card danger">
+                        <h4>🗑️ Limpar Banco</h4>
+                        <p>ATENÇÃO: Deletar TODOS os dados</p>
+                        <button onclick="confirmarLimparBanco()" class="btn btn-limpar">⚠️ Limpar Tudo</button>
+                    </div>
+                </div>
+                <div class="info-banco" id="infoBanco"></div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>👤 Dados da Criança</h2>
+            <div class="grid-form">
+                <div class="campo">
+                    <label>Nome:</label>
+                    <input type="text" id="nome" placeholder="Nome completo">
+                </div>
+                <div class="campo">
+                    <label>Quem preencheu:</label>
+                    <input type="text" id="responsavel" placeholder="Nome do responsável">
+                </div>
+                <div class="campo-full">
+                    <label>📅 Data do preenchimento:</label>
+                    <div class="aplicacoes">
+                        <div class="aplicacao"><span class="badge">1ª</span><input type="date" id="data1" title="Data do preenchimento na 1ª aplicação"></div>
+                        <div class="aplicacao"><span class="badge">2ª</span><input type="date" id="data2" title="Data do preenchimento na 2ª aplicação"></div>
+                        <div class="aplicacao"><span class="badge">3ª</span><input type="date" id="data3" title="Data do preenchimento na 3ª aplicação"></div>
+                    </div>
+                </div>
+                <div class="campo-full">
+                    <label>👶 Idade da criança:</label>
+                    <div class="aplicacoes">
+                        <div class="aplicacao"><span class="badge">1ª</span><input type="number" id="idade1" placeholder="anos" min="0" title="Idade em anos na 1ª aplicação"><input type="number" id="idadeM1" placeholder="meses" min="0" max="11" title="Idade em meses na 1ª aplicação"></div>
+                        <div class="aplicacao"><span class="badge">2ª</span><input type="number" id="idade2" placeholder="anos" min="0" title="Idade em anos na 2ª aplicação"><input type="number" id="idadeM2" placeholder="meses" min="0" max="11" title="Idade em meses na 2ª aplicação"></div>
+                        <div class="aplicacao"><span class="badge">3ª</span><input type="number" id="idade3" placeholder="anos" min="0" title="Idade em anos na 3ª aplicação"><input type="number" id="idadeM3" placeholder="meses" min="0" max="11" title="Idade em meses na 3ª aplicação"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>📊 Dados do Checklist</h2>
+            <p class="info-texto">Insira a quantidade de etapas realizadas com independência</p>
+            <div class="tabela-wrapper">
+                <table class="tabela-avd">
+                    <thead>
+                        <tr><th>AVD</th><th>1ª APLICAÇÃO</th><th>2ª APLICAÇÃO</th><th>3ª APLICAÇÃO</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="atividade">🛁 Banho</td><td><input type="number" min="0" data-cat="banho" data-ap="1" title="Etapas de banho na 1ª aplicação"></td><td><input type="number" min="0" data-cat="banho" data-ap="2" title="Etapas de banho na 2ª aplicação"></td><td><input type="number" min="0" data-cat="banho" data-ap="3" title="Etapas de banho na 3ª aplicação"></td></tr>
+                        <tr><td class="atividade">💇 Pentear cabelo</td><td><input type="number" min="0" data-cat="pentear" data-ap="1" title="Etapas de pentear na 1ª aplicação"></td><td><input type="number" min="0" data-cat="pentear" data-ap="2" title="Etapas de pentear na 2ª aplicação"></td><td><input type="number" min="0" data-cat="pentear" data-ap="3" title="Etapas de pentear na 3ª aplicação"></td></tr>
+                        <tr><td class="atividade">🪒 Tirar pelos</td><td><input type="number" min="0" data-cat="tirar" data-ap="1" title="Etapas de tirar pelos na 1ª aplicação"></td><td><input type="number" min="0" data-cat="tirar" data-ap="2" title="Etapas de tirar pelos na 2ª aplicação"></td><td><input type="number" min="0" data-cat="tirar" data-ap="3" title="Etapas de tirar pelos na 3ª aplicação"></td></tr>
+                        <tr><td class="atividade">💅 Cortar a unha</td><td><input type="number" min="0" data-cat="cortar" data-ap="1" title="Etapas de cortar unha na 1ª aplicação"></td><td><input type="number" min="0" data-cat="cortar" data-ap="2" title="Etapas de cortar unha na 2ª aplicação"></td><td><input type="number" min="0" data-cat="cortar" data-ap="3" title="Etapas de cortar unha na 3ª aplicação"></td></tr>
+                        <tr><td class="atividade">🧼 Lavar as mãos</td><td><input type="number" min="0" data-cat="lavar" data-ap="1" title="Etapas de lavar mãos na 1ª aplicação"></td><td><input type="number" min="0" data-cat="lavar" data-ap="2" title="Etapas de lavar mãos na 2ª aplicação"></td><td><input type="number" min="0" data-cat="lavar" data-ap="3" title="Etapas de lavar mãos na 3ª aplicação"></td></tr>
+                        <tr><td class="atividade">🪥 Escovar os dentes</td><td><input type="number" min="0" data-cat="escovar" data-ap="1" title="Etapas de escovar dentes na 1ª aplicação"></td><td><input type="number" min="0" data-cat="escovar" data-ap="2" title="Etapas de escovar dentes na 2ª aplicação"></td><td><input type="number" min="0" data-cat="escovar" data-ap="3" title="Etapas de escovar dentes na 3ª aplicação"></td></tr>
+                        <tr><td class="atividade">🚽 Uso do vaso</td><td><input type="number" min="0" data-cat="vaso" data-ap="1" title="Etapas de uso do vaso na 1ª aplicação"></td><td><input type="number" min="0" data-cat="vaso" data-ap="2" title="Etapas de uso do vaso na 2ª aplicação"></td><td><input type="number" min="0" data-cat="vaso" data-ap="3" title="Etapas de uso do vaso na 3ª aplicação"></td></tr>
+                        <tr><td class="atividade">👕 Vestuário</td><td><input type="number" min="0" data-cat="vestuario" data-ap="1" title="Etapas de vestuário na 1ª aplicação"></td><td><input type="number" min="0" data-cat="vestuario" data-ap="2" title="Etapas de vestuário na 2ª aplicação"></td><td><input type="number" min="0" data-cat="vestuario" data-ap="3" title="Etapas de vestuário na 3ª aplicação"></td></tr>
+                        <tr><td class="atividade">🍽️ Alimentação</td><td><input type="number" min="0" data-cat="alimentacao" data-ap="1" title="Etapas de alimentação na 1ª aplicação"></td><td><input type="number" min="0" data-cat="alimentacao" data-ap="2" title="Etapas de alimentação na 2ª aplicação"></td><td><input type="number" min="0" data-cat="alimentacao" data-ap="3" title="Etapas de alimentação na 3ª aplicação"></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>🎯 Pontuação Total</h2>
+            <div class="tabela-wrapper">
+                <table class="tabela-pontuacao">
+                    <thead>
+                        <tr><th>HABILIDADES</th><th>PONTUAÇÃO TOTAL</th><th>1ª APLICAÇÃO</th><th>2ª APLICAÇÃO</th><th>3ª APLICAÇÃO</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="habilidade">🧴 HIGIENE PESSOAL</td><td><strong>70 etapas = 100%</strong></td><td class="resultado" id="higieneP1">--</td><td class="resultado" id="higieneP2">--</td><td class="resultado" id="higieneP3">--</td></tr>
+                        <tr><td class="habilidade">👔 VESTUÁRIO</td><td><strong>38 etapas = 100%</strong></td><td class="resultado" id="vestuarioP1">--</td><td class="resultado" id="vestuarioP2">--</td><td class="resultado" id="vestuarioP3">--</td></tr>
+                        <tr><td class="habilidade">🍴 ALIMENTAÇÃO</td><td><strong>22 etapas = 100%</strong></td><td class="resultado" id="alimentacaoP1">--</td><td class="resultado" id="alimentacaoP2">--</td><td class="resultado" id="alimentacaoP3">--</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>📈 Gráfico de Evolução</h2>
+            <div class="grafico-container">
+                <canvas id="graficoEvolucao"></canvas>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>📝 Observações</h2>
+            <textarea id="observacoes" rows="4" placeholder="Adicione observações sobre a avaliação..."></textarea>
+        </section>
+
+        <section class="card legenda">
+            <h3>📌 Critérios de Pontuação</h3>
+            <ul>
+                <li><strong>HIGIENE PESSOAL</strong> (Banho + Pentear + Pêlos + Unhas + Mãos + Escovação + Uso do Vaso) = <strong>70 ETAPAS = 100%</strong></li>
+                <li><strong>VESTUÁRIO</strong> = <strong>38 ETAPAS = 100%</strong></li>
+                <li><strong>ALIMENTAÇÃO</strong> = <strong>22 ETAPAS = 100%</strong></li>
+            </ul>
+            <p class="dica">💡 <strong>Dica:</strong> Verde = ≥70% (ótimo) | Laranja = 40-69% (atenção) | Vermelho = &lt;40% (crítico)</p>
+        </section>
+
+        <div class="acoes">
+            <button onclick="calcular(true)" class="btn btn-calcular">🧮 Calcular Pontuação</button>
+            <button onclick="salvarLocal()" class="btn btn-salvar">💾 Salvar</button>
+            <button onclick="carregarLocal(); mostrarNotificacao('📂 Dados carregados do storage!')" class="btn btn-carregar">📂 Carregar</button>
+            <button onclick="exportarJSON()" class="btn btn-exportar">📤 Exportar JSON</button>
+            <button onclick="window.print()" class="btn btn-imprimir">🖨️ Imprimir / PDF</button>
+            <button onclick="abrirModalLimpar()" class="btn btn-limpar">🗑️ Limpar Tudo</button>
+        </div>
+
+        <footer class="rodape">
+            <p>© 2026 Checklist AVD | Desenvolvido para avaliação de independência</p>
+        </footer>
+    </div>
+
+    <input type="hidden" id="pacienteIdHidden" value="">
+
+    <div id="modalLimpar" class="modal-overlay">
+        <div class="modal-content">
+            <p>🗑️ Tem certeza que deseja limpar todos os dados?</p>
+            <div class="modal-actions">
+                <button onclick="limparTudo()" class="btn btn-limpar">Sim, Limpar</button>
+                <button onclick="fecharModalLimpar()" class="btn btn-salvar">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        /* ╔══════════════════════════════════════════════════════════════╗
+           ║  BANCO DE DADOS DE PACIENTES - LOCALSTORAGE                  ║
+           ╚══════════════════════════════════════════════════════════════╝ */
+
+        class PacientesDB {
+            constructor() {
+                this.storageKey = 'checklistAVD_pacientes';
+                this.avaliacoesKey = 'checklistAVD_avaliacoes';
+                this.inicializar();
+            }
+
+            inicializar() {
+                if (!localStorage.getItem(this.storageKey)) {
+                    localStorage.setItem(this.storageKey, JSON.stringify([]));
+                }
+                if (!localStorage.getItem(this.avaliacoesKey)) {
+                    localStorage.setItem(this.avaliacoesKey, JSON.stringify([]));
+                }
+            }
+
+            criar(paciente) {
+                const pacientes = this.listarTodos();
+                if (!paciente.nome || paciente.nome.trim() === '') {
+                    throw new Error('Nome do paciente é obrigatório');
+                }
+
+                if (pacientes.some(p => p.nome.toLowerCase() === paciente.nome.toLowerCase() && p.dataNascimento === paciente.dataNascimento)) {
+                    throw new Error('Já existe um paciente com este nome e data de nascimento');
+                }
+
+                const novoPaciente = {
+                    id: this.gerarID(),
+                    nome: paciente.nome.trim(),
+                    dataNascimento: paciente.dataNascimento || '',
+                    idade: paciente.idade || '',
+                    sexo: paciente.sexo || '',
+                    responsavel: paciente.responsavel || '',
+                    telefone: paciente.telefone || '',
+                    email: paciente.email || '',
+                    endereco: paciente.endereco || '',
+                    observacoesGerais: paciente.observacoesGerais || '',
+                    diagnostico: paciente.diagnostico || '',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+
+                pacientes.push(novoPaciente);
+                this.salvarNoStorage(pacientes);
+                return novoPaciente;
+            }
+
+            listarTodos() {
+                return JSON.parse(localStorage.getItem(this.storageKey) || '[]');
+            }
+
+            buscarPorID(id) {
+                const pacientes = this.listarTodos();
+                return pacientes.find(p => p.id === id);
+            }
+
+            buscarPorNome(termo) {
+                const pacientes = this.listarTodos();
+                const termoLower = termo.toLowerCase();
+                return pacientes.filter(p => 
+                    p.nome.toLowerCase().includes(termoLower) ||
+                    p.responsavel.toLowerCase().includes(termoLower)
+                );
+            }
+
+            atualizar(id, dadosAtualizados) {
+                const pacientes = this.listarTodos();
+                const index = pacientes.findIndex(p => p.id === id);
+                if (index === -1) {
+                    throw new Error('Paciente não encontrado');
+                }
+
+                pacientes[index] = {
+                    ...pacientes[index],
+                    ...dadosAtualizados,
+                    id: pacientes[index].id,
+                    createdAt: pacientes[index].createdAt,
+                    updatedAt: new Date().toISOString()
+                };
+
+                this.salvarNoStorage(pacientes);
+                return pacientes[index];
+            }
+
+            deletar(id) {
+                const pacientes = this.listarTodos();
+                const paciente = pacientes.find(p => p.id === id);
+                if (!paciente) {
+                    throw new Error('Paciente não encontrado');
+                }
+
+                this.deletarAvaliacoesDoPaciente(id);
+                const novos = pacientes.filter(p => p.id !== id);
+                this.salvarNoStorage(novos);
+                return true;
+            }
+
+            salvarAvaliacao(pacienteId, dadosAvaliacao) {
+                const avaliacoes = JSON.parse(localStorage.getItem(this.avaliacoesKey) || '[]');
+                const novaAvaliacao = {
+                    id: this.gerarID(),
+                    pacienteId: pacienteId,
+                    data: dadosAvaliacao.data || new Date().toISOString(),
+                    dados: dadosAvaliacao,
+                    createdAt: new Date().toISOString()
+                };
+
+                avaliacoes.push(novaAvaliacao);
+                localStorage.setItem(this.avaliacoesKey, JSON.stringify(avaliacoes));
+                return novaAvaliacao;
+            }
+
+            listarAvaliacoes(pacienteId) {
+                const avaliacoes = JSON.parse(localStorage.getItem(this.avaliacoesKey) || '[]');
+                return avaliacoes.filter(a => a.pacienteId === pacienteId);
+            }
+
+            deletarAvaliacoesDoPaciente(pacienteId) {
+                const avaliacoes = JSON.parse(localStorage.getItem(this.avaliacoesKey) || '[]');
+                const filtradas = avaliacoes.filter(a => a.pacienteId !== pacienteId);
+                localStorage.setItem(this.avaliacoesKey, JSON.stringify(filtradas));
+            }
+
+            exportarBackup() {
+                const backup = {
+                    versao: '1.0',
+                    dataExportacao: new Date().toISOString(),
+                    pacientes: this.listarTodos(),
+                    avaliacoes: JSON.parse(localStorage.getItem(this.avaliacoesKey) || '[]')
+                };
+                const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `backup-checklist-avd-${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+
+            importarBackup(arquivo) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const backup = JSON.parse(e.target.result);
+                            if (backup.pacientes && Array.isArray(backup.pacientes)) {
+                                localStorage.setItem(this.storageKey, JSON.stringify(backup.pacientes));
+                            }
+                            if (backup.avaliacoes && Array.isArray(backup.avaliacoes)) {
+                                localStorage.setItem(this.avaliacoesKey, JSON.stringify(backup.avaliacoes));
+                            }
+                            resolve(backup);
+                        } catch (erro) {
+                            reject(erro);
+                        }
+                    };
+                    reader.onerror = reject;
+                    reader.readAsText(arquivo);
+                });
+            }
+
+            estatisticas() {
+                const pacientes = this.listarTodos();
+                const avaliacoes = JSON.parse(localStorage.getItem(this.avaliacoesKey) || '[]');
+                return {
+                    totalPacientes: pacientes.length,
+                    totalAvaliacoes: avaliacoes.length,
+                    pacientesComAvaliacao: new Set(avaliacoes.map(a => a.pacienteId)).size,
+                    ultimaAtualizacao: pacientes.length > 0 
+                        ? new Date(Math.max(...pacientes.map(p => new Date(p.updatedAt)))).toLocaleString('pt-BR')
+                        : 'Nenhuma'
+                };
+            }
+
+            gerarID() {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
+            }
+
+            salvarNoStorage(pacientes) {
+                localStorage.setItem(this.storageKey, JSON.stringify(pacientes));
+            }
+
+            limparTudo() {
+                if (confirm('⚠️ Tem certeza? Isso DELETARÁ TODOS os pacientes e avaliações!')) {
+                    localStorage.removeItem(this.storageKey);
+                    localStorage.removeItem(this.avaliacoesKey);
+                    this.inicializar();
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        window.PacientesDB = PacientesDB;
+        window.db = new PacientesDB();
+
+        const TOTAIS = {
+            higiene: 70,
+            vestuario: 38,
+            alimentacao: 22
+        };
+
+        const CATEGORIAS = {
+            higiene: ['banho', 'pentear', 'tirar', 'cortar', 'lavar', 'escovar', 'vaso'],
+            vestuario: ['vestuario'],
+            alimentacao: ['alimentacao']
+        };
+
+        let grafico = null;
+
+        function calcular(autoSave = true) {
+            const resultados = { higiene: [], vestuario: [], alimentacao: [] };
+            for (let ap = 1; ap <= 3; ap++) {
+                const soma = { higiene: 0, vestuario: 0, alimentacao: 0 };
+                document.querySelectorAll(`input[data-ap="${ap}"]`).forEach(input => {
+                    const cat = input.getAttribute('data-cat');
+                    const valor = parseInt(input.value) || 0;
+                    if (CATEGORIAS.higiene.includes(cat)) soma.higiene += valor;
+                    else if (CATEGORIAS.vestuario.includes(cat)) soma.vestuario += valor;
+                    else if (CATEGORIAS.alimentacao.includes(cat)) soma.alimentacao += valor;
+                });
+                resultados.higiene.push((soma.higiene / TOTAIS.higiene) * 100);
+                resultados.vestuario.push((soma.vestuario / TOTAIS.vestuario) * 100);
+                resultados.alimentacao.push((soma.alimentacao / TOTAIS.alimentacao) * 100);
+            }
+
+            ['higiene', 'vestuario', 'alimentacao'].forEach(cat => {
+                resultados[cat].forEach((valor, i) => {
+                    const el = document.getElementById(`${cat}P${i + 1}`);
+                    const valorArredondado = valor.toFixed(1);
+                    el.textContent = `${valorArredondado}%`;
+                    aplicarCor(el, valor);
+                });
+            });
+
+            atualizarGrafico(resultados);
+
+            if (autoSave) {
+                salvarLocal(true);
+                const pacienteId = document.getElementById('pacienteIdHidden').value;
+                if (pacienteId) {
+                    db.salvarAvaliacao(pacienteId, {
+                        resultados: {
+                            higiene: resultados.higiene.map(v => parseFloat(v.toFixed(1))),
+                            vestuario: resultados.vestuario.map(v => parseFloat(v.toFixed(1))),
+                            alimentacao: resultados.alimentacao.map(v => parseFloat(v.toFixed(1)))
+                        },
+                        dadosCompletos: coletarDados()
+                    });
+                }
+                mostrarNotificacao('✅ Pontuação calculada com sucesso!');
+            }
+        }
+
+        function aplicarCor(elemento, valor) {
+            elemento.classList.remove('verde', 'amarelo', 'vermelho');
+            if (valor >= 70) elemento.classList.add('verde');
+            else if (valor >= 40) elemento.classList.add('amarelo');
+            else elemento.classList.add('vermelho');
+        }
+
+        function atualizarGrafico(resultados) {
+            const ctx = document.getElementById('graficoEvolucao').getContext('2d');
+            if (grafico) grafico.destroy();
+            grafico = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['1ª Aplicação', '2ª Aplicação', '3ª Aplicação'],
+                    datasets: [
+                        {
+                            label: '🧴 Higiene',
+                            data: resultados.higiene,
+                            borderColor: '#3498db',
+                            backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                            borderWidth: 3,
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: '👔 Vestuário',
+                            data: resultados.vestuario,
+                            borderColor: '#9b59b6',
+                            backgroundColor: 'rgba(155, 89, 182, 0.2)',
+                            borderWidth: 3,
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: '🍴 Alimentação',
+                            data: resultados.alimentacao,
+                            borderColor: '#27ae60',
+                            backgroundColor: 'rgba(39, 174, 96, 0.2)',
+                            borderWidth: 3,
+                            tension: 0.3,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Evolução da Independência (%)',
+                            font: { size: 16, weight: 'bold' }
+                        },
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { callback: v => `${v}%` }
+                        }
+                    }
+                }
+            });
+        }
+
+        function mostrarNotificacao(msg) {
+            const notif = document.createElement('div');
+            notif.textContent = msg;
+            notif.style.cssText = `position: fixed; top: 20px; right: 20px; background: #27ae60; color: white; padding: 15px 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); z-index: 9999; font-weight: bold;`;
+            document.body.appendChild(notif);
+            setTimeout(() => {
+                notif.style.opacity = '0';
+                notif.style.transition = 'opacity 0.5s';
+                setTimeout(() => notif.remove(), 500);
+            }, 2500);
+        }
+
+        function salvarLocal(auto = false) {
+            const dados = coletarDados();
+            localStorage.setItem('checklistAVD', JSON.stringify(dados));
+            if (!auto) mostrarNotificacao('💾 Dados salvos com sucesso!');
+        }
+
+        function carregarLocal() {
+            const dados = localStorage.getItem('checklistAVD');
+            if (!dados) {
+                return;
+            }
+            const obj = JSON.parse(dados);
+            document.getElementById('nome').value = obj.nome || '';
+            document.getElementById('responsavel').value = obj.responsavel || '';
+            document.getElementById('data1').value = obj.data1 || '';
+            document.getElementById('data2').value = obj.data2 || '';
+            document.getElementById('data3').value = obj.data3 || '';
+            document.getElementById('observacoes').value = obj.observacoes || '';
+            [1, 2, 3].forEach(ap => {
+                document.getElementById(`idade${ap}`).value = obj[`idade${ap}`] || '';
+                document.getElementById(`idadeM${ap}`).value = obj[`idadeM${ap}`] || '';
+            });
+            if (obj.tabela) {
+                obj.tabela.forEach(item => {
+                    [1, 2, 3].forEach(ap => {
+                        const input = document.querySelector(`input[data-cat="${item.cat}"][data-ap="${ap}"]`);
+                        if (input) input.value = item[`ap${ap}`] || '';
+                    });
+                });
+            }
+            calcular(false);
+        }
+
+        function coletarDados() {
+            const tabela = [];
+            const categorias = [...new Set([...document.querySelectorAll('input[data-cat]')].map(i => i.getAttribute('data-cat')))];
+            categorias.forEach(cat => {
+                const item = { cat };
+                [1, 2, 3].forEach(ap => {
+                    const input = document.querySelector(`input[data-cat="${cat}"][data-ap="${ap}"]`);
+                    item[`ap${ap}`] = input ? (parseInt(input.value) || 0) : 0;
+                });
+                tabela.push(item);
+            });
+            return {
+                nome: document.getElementById('nome').value,
+                responsavel: document.getElementById('responsavel').value,
+                data1: document.getElementById('data1').value,
+                data2: document.getElementById('data2').value,
+                data3: document.getElementById('data3').value,
+                idade1: document.getElementById('idade1').value,
+                idade2: document.getElementById('idade2').value,
+                idade3: document.getElementById('idade3').value,
+                idadeM1: document.getElementById('idadeM1').value,
+                idadeM2: document.getElementById('idadeM2').value,
+                idadeM3: document.getElementById('idadeM3').value,
+                observacoes: document.getElementById('observacoes').value,
+                tabela,
+                dataSalvo: new Date().toISOString()
+            };
+        }
+
+        function exportarJSON() {
+            const dados = coletarDados();
+            const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `checklist-${dados.nome || 'avd'}-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            mostrarNotificacao('📤 Arquivo JSON exportado!');
+        }
+
+        function exportarBackupDB() {
+            db.exportarBackup();
+            mostrarNotificacao('📤 Backup exportado com sucesso!');
+        }
+
+        function abrirModalLimpar() {
+            document.getElementById('modalLimpar').style.display = 'flex';
+        }
+
+        function fecharModalLimpar() {
+            document.getElementById('modalLimpar').style.display = 'none';
+        }
+
+        function limparTudo() {
+            fecharModalLimpar();
+            document.querySelectorAll('input').forEach(input => input.value = '');
+            document.getElementById('observacoes').value = '';
+            document.querySelectorAll('.resultado').forEach(el => {
+                el.textContent = '--';
+                el.classList.remove('verde', 'amarelo', 'vermelho');
+            });
+            if (grafico) {
+                grafico.destroy();
+                grafico = null;
+            }
+            localStorage.removeItem('checklistAVD');
+            mostrarNotificacao('🗑️ Todos os dados foram limpos!');
+        }
+
+        function alternarAbas() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tab = btn.getAttribute('data-tab');
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById(`tab-${tab}`).classList.add('active');
+                    if (tab === 'listar') listarPacientes();
+                    if (tab === 'avaliacoes') {
+                        popularFiltroAvaliacoes();
+                        listarAvaliacoes();
+                    }
+                    if (tab === 'backup') atualizarInfoBanco();
+                });
+            });
+        }
+
+        document.getElementById('formPaciente').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const dados = {
+                nome: document.getElementById('pacNome').value,
+                dataNascimento: document.getElementById('pacDataNasc').value,
+                idade: document.getElementById('pacIdade').value,
+                sexo: document.getElementById('pacSexo').value,
+                responsavel: document.getElementById('pacResponsavel').value,
+                telefone: document.getElementById('pacTelefone').value,
+                email: document.getElementById('pacEmail').value,
+                endereco: document.getElementById('pacEndereco').value,
+                diagnostico: document.getElementById('pacDiagnostico').value,
+                observacoesGerais: document.getElementById('pacObservacoes').value
+            };
+            const idEditando = document.getElementById('pacienteEditandoId').value;
+            try {
+                if (idEditando) {
+                    db.atualizar(idEditando, dados);
+                    mostrarNotificacao('✅ Paciente atualizado com sucesso!');
+                } else {
+                    db.criar(dados);
+                    mostrarNotificacao('✅ Paciente cadastrado com sucesso!');
+                }
+                limparFormulario();
+                listarPacientes();
+                popularFiltroAvaliacoes();
+            } catch (erro) {
+                alert('❌ Erro: ' + erro.message);
+            }
+        });
+
+        function listarPacientes() {
+            const pacientes = db.listarTodos();
+            const container = document.getElementById('listaPacientes');
+            if (pacientes.length === 0) {
+                container.innerHTML = '<div class="vazio">Nenhum paciente cadastrado ainda.<br>Use a aba "Cadastrar" para adicionar.</div>';
+                atualizarEstatisticas();
+                return;
+            }
+            container.innerHTML = pacientes.map(p => `
+                <div class="paciente-card" data-id="${p.id}">
+                    <div class="paciente-header">
+                        <h3 class="paciente-nome">${escapeHtml(p.nome)}</h3>
+                        <span style="color: #95a5a6; font-size: 0.8em;">${p.sexo || '—'}</span>
+                    </div>
+                    <div class="paciente-info">
+                        ${p.dataNascimento ? `<strong>📅 Nascimento:</strong> ${formatarData(p.dataNascimento)}<br>` : ''}
+                        ${p.idade ? `<strong>👶 Idade:</strong> ${escapeHtml(p.idade)}<br>` : ''}
+                        ${p.responsavel ? `<strong>👤 Responsável:</strong> ${escapeHtml(p.responsavel)}<br>` : ''}
+                        ${p.telefone ? `<strong>📞 Telefone:</strong> ${escapeHtml(p.telefone)}<br>` : ''}
+                        ${p.diagnostico ? `<strong>🏥 Diagnóstico:</strong> ${escapeHtml(p.diagnostico)}` : ''}
+                    </div>
+                    <div class="paciente-acoes">
+                        <button class="btn-acao btn-usar" onclick="usarPaciente('${p.id}')">📋 Usar</button>
+                        <button class="btn-acao btn-editar" onclick="editarPaciente('${p.id}')">✏️ Editar</button>
+                        <button class="btn-acao btn-ver" onclick="verAvaliacoes('${p.id}')">📊 Avaliações</button>
+                        <button class="btn-acao btn-deletar" onclick="confirmarDeletar('${p.id}')">🗑️ Excluir</button>
+                    </div>
+                </div>
+            `).join('');
+            atualizarEstatisticas();
+        }
+
+        function atualizarEstatisticas() {
+            const stats = db.estatisticas();
+            document.getElementById('estatisticasGrid').innerHTML = `
+                <div class="stat-card">
+                    <span class="numero">${stats.totalPacientes}</span>
+                    <span class="label">👥 Pacientes</span>
+                </div>
+                <div class="stat-card avaliacoes">
+                    <span class="numero">${stats.totalAvaliacoes}</span>
+                    <span class="label">📊 Avaliações</span>
+                </div>
+                <div class="stat-card ultima">
+                    <span class="numero" style="font-size: 1em;">${stats.ultimaAtualizacao.split(' ')[0]}</span>
+                    <span class="label">📅 Última atualização</span>
+                </div>
+            `;
+        }
+
+        function filtrarPacientes() {
+            const termo = document.getElementById('pesquisaPaciente').value;
+            const pacientes = termo ? db.buscarPorNome(termo) : db.listarTodos();
+            const container = document.getElementById('listaPacientes');
+            if (pacientes.length === 0) {
+                container.innerHTML = '<div class="vazio">Nenhum paciente encontrado com esse termo.</div>';
+                return;
+            }
+            container.innerHTML = pacientes.map(p => `
+                <div class="paciente-card" data-id="${p.id}">
+                    <div class="paciente-header">
+                        <h3 class="paciente-nome">${escapeHtml(p.nome)}</h3>
+                    </div>
+                    <div class="paciente-info">
+                        ${p.responsavel ? `<strong>👤 Responsável:</strong> ${escapeHtml(p.responsavel)}<br>` : ''}
+                        ${p.diagnostico ? `<strong>🏥 Diagnóstico:</strong> ${escapeHtml(p.diagnostico)}` : ''}
+                    </div>
+                    <div class="paciente-acoes">
+                        <button class="btn-acao btn-usar" onclick="usarPaciente('${p.id}')">📋 Usar</button>
+                        <button class="btn-acao btn-editar" onclick="editarPaciente('${p.id}')">✏️ Editar</button>
+                        <button class="btn-acao btn-deletar" onclick="confirmarDeletar('${p.id}')">🗑️ Excluir</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function editarPaciente(id) {
+            const p = db.buscarPorID(id);
+            if (!p) return alert('Paciente não encontrado');
+            document.getElementById('pacNome').value = p.nome;
+            document.getElementById('pacDataNasc').value = p.dataNascimento || '';
+            document.getElementById('pacIdade').value = p.idade || '';
+            document.getElementById('pacSexo').value = p.sexo || '';
+            document.getElementById('pacResponsavel').value = p.responsavel || '';
+            document.getElementById('pacTelefone').value = p.telefone || '';
+            document.getElementById('pacEmail').value = p.email || '';
+            document.getElementById('pacEndereco').value = p.endereco || '';
+            document.getElementById('pacDiagnostico').value = p.diagnostico || '';
+            document.getElementById('pacObservacoes').value = p.observacoesGerais || '';
+            atualizarIdadeAutomaticamente();
+            document.getElementById('pacienteEditandoId').value = id;
+            document.getElementById('textoBotaoSalvar').textContent = '✏️ Atualizar Paciente';
+            document.querySelector('[data-tab="cadastrar"]').click();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function confirmarDeletar(id) {
+            const p = db.buscarPorID(id);
+            if (!confirm(`🗑️ Excluir "${p.nome}"?\n\n⚠️ Esta ação também removerá TODAS as avaliações deste paciente!`)) return;
+            try {
+                db.deletar(id);
+                mostrarNotificacao('🗑️ Paciente removido!');
+                listarPacientes();
+                popularFiltroAvaliacoes();
+                listarAvaliacoes();
+            } catch (erro) {
+                alert('Erro: ' + erro.message);
+            }
+        }
+
+        function usarPaciente(id) {
+            const p = db.buscarPorID(id);
+            if (!p) return;
+            document.getElementById('pacienteIdHidden').value = p.id;
+            document.getElementById('nome').value = p.nome;
+            document.getElementById('responsavel').value = p.responsavel || '';
+            if (p.idade) {
+                const match = p.idade.match(/(\d+)\s*ano/i);
+                if (match) {
+                    document.getElementById('idade1').value = match[1];
+                }
+            }
+            document.getElementById('observacoes').value = (p.observacoesGerais || '') + (p.diagnostico ? `\n\nDiagnóstico: ${p.diagnostico}` : '');
+            mostrarNotificacao(`📋 Paciente "${p.nome}" carregado no checklist!`);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function popularFiltroAvaliacoes() {
+            const select = document.getElementById('filtroPacienteAval');
+            const pacientes = db.listarTodos();
+            select.innerHTML = '<option value="">Todos os pacientes</option>' +
+                pacientes.map(p => `<option value="${p.id}">${escapeHtml(p.nome)}</option>`).join('');
+        }
+
+        function listarAvaliacoes() {
+            const filtro = document.getElementById('filtroPacienteAval').value;
+            const container = document.getElementById('listaAvaliacoes');
+            let avaliacoes = JSON.parse(localStorage.getItem('checklistAVD_avaliacoes') || '[]');
+            if (filtro) {
+                avaliacoes = avaliacoes.filter(a => a.pacienteId === filtro);
+            }
+            if (avaliacoes.length === 0) {
+                container.innerHTML = '<div class="vazio">Nenhuma avaliação salva ainda.</div>';
+                return;
+            }
+            container.innerHTML = avaliacoes
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                .map(a => {
+                    const paciente = db.buscarPorID(a.pacienteId);
+                    return `
+                        <div class="avaliacao-item">
+                            <h4>📊 ${paciente ? escapeHtml(paciente.nome) : 'Paciente removido'}</h4>
+                            <div class="data">📅 ${new Date(a.createdAt).toLocaleString('pt-BR')}</div>
+                            <div class="avaliacao-resultados">
+                                <span class="result-mini">🧴 Higiene: ${a.dados.resultados?.higiene?.map(v => `${v}%`).join(' / ') || '--'}</span>
+                                <span class="result-mini">👔 Vestuário: ${a.dados.resultados?.vestuario?.map(v => `${v}%`).join(' / ') || '--'}</span>
+                                <span class="result-mini">🍴 Alimentação: ${a.dados.resultados?.alimentacao?.map(v => `${v}%`).join(' / ') || '--'}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        function verAvaliacoes(pacienteId) {
+            document.querySelector('[data-tab="avaliacoes"]').click();
+            document.getElementById('filtroPacienteAval').value = pacienteId;
+            listarAvaliacoes();
+        }
+
+        function atualizarInfoBanco() {
+            const stats = db.estatisticas();
+            document.getElementById('infoBanco').innerHTML = `
+                <h4>📊 Estatísticas do Banco</h4>
+                <ul>
+                    <li>👥 Total de pacientes: <strong>${stats.totalPacientes}</strong></li>
+                    <li>📊 Total de avaliações: <strong>${stats.totalAvaliacoes}</strong></li>
+                    <li>📅 Última atualização: <strong>${stats.ultimaAtualizacao}</strong></li>
+                </ul>
+            `;
+        }
+
+        document.getElementById('arquivoBackup').addEventListener('change', async (e) => {
+            const arquivo = e.target.files[0];
+            if (!arquivo) return;
+            if (!confirm('⚠️ Importar backup substituirá todos os dados atuais. Continuar?')) {
+                e.target.value = '';
+                return;
+            }
+            try {
+                await db.importarBackup(arquivo);
+                mostrarNotificacao('📥 Backup restaurado com sucesso!');
+                listarPacientes();
+                popularFiltroAvaliacoes();
+                listarAvaliacoes();
+                atualizarInfoBanco();
+            } catch (erro) {
+                alert('❌ Erro ao importar: ' + erro.message);
+            }
+            e.target.value = '';
+        });
+
+        function confirmarLimparBanco() {
+            if (db.limparTudo()) {
+                mostrarNotificacao('🗑️ Banco de dados limpo!');
+                listarPacientes();
+                popularFiltroAvaliacoes();
+                listarAvaliacoes();
+                atualizarInfoBanco();
+            }
+        }
+
+        function limparFormulario() {
+            document.getElementById('formPaciente').reset();
+            document.getElementById('pacienteEditandoId').value = '';
+            document.getElementById('textoBotaoSalvar').textContent = '💾 Salvar Paciente';
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatarData(dataISO) {
+            if (!dataISO) return '';
+            const [ano, mes, dia] = dataISO.split('-');
+            return `${dia}/${mes}/${ano}`;
+        }
+
+        function calcularIdade(dataNascimento) {
+            if (!dataNascimento) return '';
+            const nascimento = new Date(dataNascimento);
+            if (Number.isNaN(nascimento.getTime())) return '';
+
+            const hoje = new Date();
+            let anos = hoje.getFullYear() - nascimento.getFullYear();
+            let meses = hoje.getMonth() - nascimento.getMonth();
+            let dias = hoje.getDate() - nascimento.getDate();
+
+            if (dias < 0) {
+                meses -= 1;
+                const mesAnterior = new Date(hoje.getFullYear(), hoje.getMonth(), 0);
+                dias += mesAnterior.getDate();
+            }
+            if (meses < 0) {
+                anos -= 1;
+                meses += 12;
+            }
+
+            if (anos <= 0) {
+                if (meses <= 0) {
+                    return dias === 1 ? '1 dia' : `${dias} dias`;
+                }
+                return meses === 1 ? '1 mês' : `${meses} meses`;
+            }
+
+            if (meses === 0) {
+                return anos === 1 ? '1 ano' : `${anos} anos`;
+            }
+            return `${anos} anos${meses > 0 ? ` e ${meses} meses` : ''}`;
+        }
+
+        function atualizarIdadeAutomaticamente() {
+            const inputData = document.getElementById('pacDataNasc');
+            const inputIdade = document.getElementById('pacIdade');
+            if (!inputData || !inputIdade) return;
+
+            inputIdade.value = calcularIdade(inputData.value);
+        }
+
+        function inicializarApp() {
+            alternarAbas();
+            carregarLocal();
+            popularFiltroAvaliacoes();
+            listarPacientes();
+            listarAvaliacoes();
+            atualizarInfoBanco();
+
+            document.querySelectorAll('.tabela-avd input').forEach(input => {
+                input.addEventListener('input', () => {
+                    clearTimeout(window.timerAuto);
+                    window.timerAuto = setTimeout(() => calcular(false), 500);
+                });
+            });
+
+            const inputData = document.getElementById('pacDataNasc');
+            if (inputData) {
+                inputData.addEventListener('change', atualizarIdadeAutomaticamente);
+                inputData.addEventListener('input', atualizarIdadeAutomaticamente);
+            }
+
+            if (localStorage.getItem('checklistAVD')) {
+                setTimeout(() => calcular(false), 500);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', inicializarApp);
+    </script>
+</body>
+</html>
